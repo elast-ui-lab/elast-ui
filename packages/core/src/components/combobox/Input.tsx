@@ -12,6 +12,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps, ref) 
   const {
     isTyping,
     inputValue,
+    filteredOptions,
     onValueChange,
     setOpen,
     setIsTyping,
@@ -43,18 +44,16 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps, ref) 
           const focusedOption = getFocusedOption();
           if (focusedOption) {
             const optionValue = focusedOption.props.value;
-            if (optionValue) {
-              handleClickOutside();
-              setSelectedValue(optionValue);
-              onValueChange?.(optionValue);
-            }
+            handleClickOutside();
+            setSelectedValue(optionValue);
+            onValueChange?.(optionValue);
           }
         },
         ArrowUp: () => {
           setFocusIndex(prev => Math.max(prev - 1, -1));
         },
         ArrowDown: () => {
-          setFocusIndex(prev => prev + 1);
+          setFocusIndex(prev => Math.min(prev + 1, filteredOptions.length - 1));
         },
         Escape: () => {
           handleClickOutside();
@@ -73,7 +72,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps, ref) 
         setOpen(true);
       }
     },
-    [handleClickOutside, onValueChange, setFocusIndex, setOpen, setSelectedValue, getFocusedOption]
+    [
+      filteredOptions,
+      handleClickOutside,
+      onValueChange,
+      setFocusIndex,
+      setOpen,
+      setSelectedValue,
+      getFocusedOption,
+    ]
   );
 
   useEffect(() => {

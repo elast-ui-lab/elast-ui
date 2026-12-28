@@ -64,6 +64,21 @@ const openList = (name: keyof typeof lists, props: Props = {}) => {
 const focusedLabels = () =>
   Array.from(document.querySelectorAll('[data-focused]'), element => element.textContent);
 
+describe.each(['Select', 'Dropdown', 'ComboBox'] as const)('%s 키보드 선택', name => {
+  test('마지막 항목에서 ↓를 더 눌러도 마지막 항목에 머문다', () => {
+    const { press } = openList(name);
+    for (let i = 0; i < 5; i++) press('ArrowDown');
+    expect(focusedLabels()).toEqual(['바나나']);
+  });
+
+  test.each([0, ''])('값이 %p인 항목도 Enter로 고를 수 있다', value => {
+    const { press, onValueChange } = openList(name, { options: [{ value, label: '없음' }] });
+    press('ArrowDown');
+    press('Enter');
+    expect(onValueChange).toHaveBeenCalledWith(value);
+  });
+});
+
 describe('ComboBox 한글 입력', () => {
   test.each([
     ['Chrome', { isComposing: true }],
@@ -84,4 +99,25 @@ describe('ComboBox 한글 입력', () => {
     press('ArrowDown');
     expect(focusedLabels()).toEqual(['사과']);
   });
+});
+
+test('ComboBox에서 검색해 고른 뒤 다시 열면 보이는 항목이 선택된다', () => {
+  const { target, press, onValueChange } = openList('ComboBox');
+  fireEvent.change(target, { target: { value: '바' } });
+  press('ArrowDown');
+  press('Enter');
+  fireEvent.click(target);
+  press('ArrowDown');
+  expect(focusedLabels()).toEqual(['바나나']);
+  press('Enter');
+  expect(onValueChange).toHaveBeenLastCalledWith('banana');
+});
+
+// 빈 문자열은 아직 고르지 않은 상태라 placeholder가 보여야 한다
+test.each([
+  [0, '없음'],
+  ['', ''],
+])('ComboBox의 값이 %p이면 입력칸에 "%s"이 보인다', (value, shown) => {
+  const { target } = openList('ComboBox', { value, options: [{ value, label: '없음' }] });
+  expect(target).toHaveValue(shown);
 });

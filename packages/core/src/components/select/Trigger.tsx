@@ -15,6 +15,7 @@ const Trigger = forwardRef<HTMLDivElement, DefaultProps>((props: DefaultProps, r
     setFocusIndex,
     setSelectedValue,
     getSelectedLabel,
+    optionElements,
     getFocusedOption,
   } = useContext(SelectContext) as SelectContextType;
 
@@ -30,7 +31,7 @@ const Trigger = forwardRef<HTMLDivElement, DefaultProps>((props: DefaultProps, r
           }
 
           const focusedOption = getFocusedOption();
-          if (focusedOption?.props.value) {
+          if (focusedOption) {
             const value = focusedOption.props.value;
             setSelectedValue(value);
             onValueChange?.(value);
@@ -43,7 +44,7 @@ const Trigger = forwardRef<HTMLDivElement, DefaultProps>((props: DefaultProps, r
         },
         ArrowDown: () => {
           if (!open) return;
-          setFocusIndex(prev => prev + 1);
+          setFocusIndex(prev => Math.min(prev + 1, optionElements.length - 1));
         },
         Escape: () => {
           setOpen(false);
@@ -56,7 +57,15 @@ const Trigger = forwardRef<HTMLDivElement, DefaultProps>((props: DefaultProps, r
         keyHandlers[e.key as keyof typeof keyHandlers]();
       }
     },
-    [open, getFocusedOption, onValueChange, setOpen, setFocusIndex, setSelectedValue]
+    [
+      open,
+      optionElements,
+      getFocusedOption,
+      onValueChange,
+      setOpen,
+      setFocusIndex,
+      setSelectedValue,
+    ]
   );
 
   const handleClickOutside = useCallback(
