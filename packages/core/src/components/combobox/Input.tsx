@@ -62,6 +62,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps, ref) 
       };
 
       if (e.key in keyHandlers) {
+        // 한글 조합 중에 누른 키는 IME가 처리하고, 조합이 끝나면 브라우저가 같은 키를 다시 보낸다.
+        // Safari는 이때 isComposing이 false라서 keyCode 229로 구분한다.
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
         e.preventDefault();
         keyHandlers[e.key]();
       } else if (e.key === 'Tab') {
