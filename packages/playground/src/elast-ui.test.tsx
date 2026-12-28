@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ComboBox, Dropdown, Select, Tabs } from 'elast-ui';
-import React from 'react';
+import { ComboBox, Dropdown, Modal, Select, Tabs } from 'elast-ui';
+import React, { useState } from 'react';
 
 type Option = { value: string | number; label: string };
 type Props = { options?: Option[]; value?: string | number; required?: boolean };
@@ -179,4 +179,29 @@ describe('Tabs 키보드', () => {
     expect(fireEvent.keyDown(screen.getByRole('textbox'), { key: ' ' })).toBe(true);
     expect(screen.getByText('내용 1')).toBeInTheDocument();
   });
+});
+
+test('Modal은 dialog로 읽히고, 닫히면 열기 전 자리로 포커스를 돌려준다', () => {
+  const Example = () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>열기</button>
+        <Modal open={open} onClose={() => setOpen(false)}>
+          <Modal.Title>제목</Modal.Title>
+        </Modal>
+      </>
+    );
+  };
+  render(<Example />);
+  const button = screen.getByText('열기');
+  button.focus();
+  fireEvent.click(button);
+
+  const dialog = screen.getByRole('dialog');
+  expect(dialog).toHaveAttribute('aria-modal', 'true');
+  expect(dialog).toHaveFocus();
+
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(button).toHaveFocus();
 });

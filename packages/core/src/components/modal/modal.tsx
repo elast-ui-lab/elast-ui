@@ -14,7 +14,11 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props: ModalProps, ref) =>
   const combineRef = combineRefs(modalRef, ref);
 
   useEffect(() => {
-    if (open) modalRef.current?.focus();
+    if (!open) return undefined;
+
+    const previousFocus = document.activeElement as HTMLElement | null;
+    modalRef.current?.focus();
+    return () => previousFocus?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -30,6 +34,8 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>((props: ModalProps, ref) =>
         {open && (
           <div
             ref={combineRef}
+            role="dialog"
+            aria-modal="true"
             className={`${styles.modalWrapper} ${className || ''}`}
             tabIndex={0}
             {...restProps}
