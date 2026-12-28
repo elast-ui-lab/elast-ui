@@ -52,7 +52,7 @@ const ComboBox = <T extends DataType>(props: ComboBoxProps<T>) => {
   );
 
   const getSelectedLabel = useCallback((): React.ReactNode => {
-    if (!selectedValue) return null;
+    if ((selectedValue ?? '') === '') return null;
 
     const selectedOption = optionElements.find(option => option.props.value === selectedValue);
 
@@ -60,12 +60,11 @@ const ComboBox = <T extends DataType>(props: ComboBoxProps<T>) => {
   }, [selectedValue, optionElements]);
 
   const getFocusedOption = useCallback((): ReactElement<OptionProps> | undefined => {
-    const options = isTyping ? filteredOptions : optionElements;
-    if (focusIndex >= 0 && focusIndex < options.length) {
-      return options[focusIndex];
+    if (focusIndex >= 0 && focusIndex < filteredOptions.length) {
+      return filteredOptions[focusIndex];
     }
     return undefined;
-  }, [focusIndex, filteredOptions, optionElements, isTyping]);
+  }, [focusIndex, filteredOptions]);
 
   useEffect(() => {
     setFilteredOptions(getFilteredOptions(inputValue));
@@ -73,8 +72,8 @@ const ComboBox = <T extends DataType>(props: ComboBoxProps<T>) => {
 
   const validateRequiredField = useCallback(
     (e: Event) => {
-      e.preventDefault();
-      const isValid = !(required && (!selectedValue || selectedValue === ''));
+      const isValid = !(required && (selectedValue ?? '') === '');
+      if (!isValid) e.preventDefault();
       setValidity(!isValid);
       return isValid;
     },

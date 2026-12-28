@@ -12,6 +12,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps, ref) 
   const {
     isTyping,
     inputValue,
+    filteredOptions,
     onValueChange,
     setOpen,
     setIsTyping,
@@ -43,18 +44,16 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps, ref) 
           const focusedOption = getFocusedOption();
           if (focusedOption) {
             const optionValue = focusedOption.props.value;
-            if (optionValue) {
-              handleClickOutside();
-              setSelectedValue(optionValue);
-              onValueChange?.(optionValue);
-            }
+            handleClickOutside();
+            setSelectedValue(optionValue);
+            onValueChange?.(optionValue);
           }
         },
         ArrowUp: () => {
           setFocusIndex(prev => Math.max(prev - 1, -1));
         },
         ArrowDown: () => {
-          setFocusIndex(prev => prev + 1);
+          setFocusIndex(prev => Math.min(prev + 1, filteredOptions.length - 1));
         },
         Escape: () => {
           handleClickOutside();
@@ -62,6 +61,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps, ref) 
       };
 
       if (e.key in keyHandlers) {
+        // 한글 조합 중에 누른 키는 IME가 처리하고, 조합이 끝나면 브라우저가 같은 키를 다시 보낸다.
+        // Safari는 이때 isComposing이 false라서 keyCode 229로 구분한다.
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
         e.preventDefault();
         keyHandlers[e.key]();
       } else if (e.key === 'Tab') {
@@ -70,7 +72,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>((props: InputProps, ref) 
         setOpen(true);
       }
     },
-    [handleClickOutside, onValueChange, setFocusIndex, setOpen, setSelectedValue, getFocusedOption]
+    [
+      filteredOptions,
+      handleClickOutside,
+      onValueChange,
+      setFocusIndex,
+      setOpen,
+      setSelectedValue,
+      getFocusedOption,
+    ]
   );
 
   useEffect(() => {
