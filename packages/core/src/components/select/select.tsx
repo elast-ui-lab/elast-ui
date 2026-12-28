@@ -44,8 +44,8 @@ const Select = <T extends string | number>(props: SelectProps<T>) => {
 
   const validateRequiredField = useCallback(
     (e: Event) => {
-      e.preventDefault();
-      const isValid = !(required && selectedValue === null);
+      const isValid = !(required && (selectedValue ?? '') === '');
+      if (!isValid) e.preventDefault();
       setValidity(!isValid);
       return isValid;
     },

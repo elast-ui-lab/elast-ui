@@ -72,8 +72,8 @@ const ComboBox = <T extends DataType>(props: ComboBoxProps<T>) => {
 
   const validateRequiredField = useCallback(
     (e: Event) => {
-      e.preventDefault();
-      const isValid = !(required && (!selectedValue || selectedValue === ''));
+      const isValid = !(required && (selectedValue ?? '') === '');
+      if (!isValid) e.preventDefault();
       setValidity(!isValid);
       return isValid;
     },

@@ -121,3 +121,26 @@ test.each([
   const { target } = openList('ComboBox', { value, options: [{ value, label: '없음' }] });
   expect(target).toHaveValue(shown);
 });
+
+describe.each(['Select', 'ComboBox'] as const)('%s 필수 입력', name => {
+  const submit = (value?: string | number) => {
+    const List = lists[name];
+    const { container } = render(
+      <form>
+        <List value={value} required />
+      </form>
+    );
+    // 기본 제출이 막히면 false
+    return fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+  };
+
+  test.each(['apple', 0])('값이 %p이면 폼을 그대로 제출한다', value => {
+    expect(submit(value)).toBe(true);
+    expect(screen.queryByText('필수 항목입니다.')).not.toBeInTheDocument();
+  });
+
+  test.each([undefined, ''])('값이 %p이면 제출을 막고 에러를 보여준다', value => {
+    expect(submit(value)).toBe(false);
+    expect(screen.getByText('필수 항목입니다.')).toBeInTheDocument();
+  });
+});
