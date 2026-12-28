@@ -455,7 +455,7 @@ export default Example;
 
 ### 이벤트 핸들링
 
-`TabsWrapper` 내부의 각 `Tab`은 클릭 시 해당 탭을 활성화하며, `onClick` 이벤트를 통해 `TabsContext`에 설정된 인덱스를 업데이트합니다. 클릭하지 않고도 키보드의 Tab 키로 탭 사이를 옮겨 다니고, Enter나 Space 키로 탭을 열 수 있습니다.
+`TabsWrapper` 내부의 각 `Tab`은 클릭 시 해당 탭을 활성화하며, `onClick` 이벤트를 통해 `TabsContext`에 설정된 인덱스를 업데이트합니다. 각 탭은 클릭 이벤트 외에도 키보드로 내비게이션할 수 있습니다.
 
 ---
 
