@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ComboBox, Dropdown, Select } from 'elast-ui';
+import { ComboBox, Dropdown, Select, Tabs } from 'elast-ui';
 import React from 'react';
 
 type Option = { value: string | number; label: string };
@@ -142,5 +142,41 @@ describe.each(['Select', 'ComboBox'] as const)('%s 필수 입력', name => {
   test.each([undefined, ''])('값이 %p이면 제출을 막고 에러를 보여준다', value => {
     expect(submit(value)).toBe(false);
     expect(screen.getByText('필수 항목입니다.')).toBeInTheDocument();
+  });
+});
+
+describe('Tabs 키보드', () => {
+  const onKeyDown = jest.fn();
+  beforeEach(() => {
+    onKeyDown.mockClear();
+    render(
+      <Tabs>
+        <Tabs.TabsWrapper>
+          <Tabs.Tab>탭 1</Tabs.Tab>
+          <Tabs.Tab onKeyDown={onKeyDown}>
+            탭 2<input />
+          </Tabs.Tab>
+        </Tabs.TabsWrapper>
+        <Tabs.ContentWrapper>
+          <Tabs.Content>내용 1</Tabs.Content>
+          <Tabs.Content>내용 2</Tabs.Content>
+        </Tabs.ContentWrapper>
+      </Tabs>
+    );
+  });
+
+  test.each(['Enter', ' '])('%p 키로 탭을 연다', key => {
+    fireEvent.keyDown(screen.getByText('탭 2'), { key });
+    expect(screen.getByText('내용 2')).toBeInTheDocument();
+  });
+
+  test('탭에 넘긴 onKeyDown도 실행한다', () => {
+    fireEvent.keyDown(screen.getByText('탭 2'), { key: 'Enter' });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+  });
+
+  test('탭 안의 입력칸에서 누른 Space는 가로채지 않는다', () => {
+    expect(fireEvent.keyDown(screen.getByRole('textbox'), { key: ' ' })).toBe(true);
+    expect(screen.getByText('내용 1')).toBeInTheDocument();
   });
 });
